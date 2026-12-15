@@ -1,0 +1,22 @@
+name: Legal Harness Unit Tests
+on:
+  push:
+    branches: [legal-agent-harness-v1]
+    paths:
+      - 'legal-harness/**'
+      - '.github/workflows/legal-harness-tests.yml'
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Syntax check and unit tests (no model or paid API)
+        working-directory: legal-harness
+        run: |
+          python3 -m py_compile app.py test_app.py
+          python3 -m unittest -v test_app.py
