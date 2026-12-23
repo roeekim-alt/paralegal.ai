@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
 const P=require('../assets/pleadings.js');
+global.Office=require('../assets/office.js').Office;
 const profile=(x)=>P.profile({type:'claim',level:'magistrate',track:'regular',...x});
 assert.deepEqual(profile().parts.map(x=>x.limit),[null,2,9]);
 assert.deepEqual(profile({level:'district',amount:'2500000'}).parts.map(x=>x.limit),[null,3,12]);
@@ -18,7 +19,7 @@ const browser={Blob,TextEncoder,TextDecoder,setTimeout,clearTimeout};
 vm.createContext(browser);
 vm.runInContext(fs.readFileSync(require.resolve('../assets/vendor/docx.js'),'utf8'),browser);
 global.window={docx:browser.docx};
-global.App={doc:{court:{profile:profile(),data:{},annexes:Array.from({length:6},(_,i)=>({title:'מסמך '+i}))}}};
+global.App={doc:{branding:{name:'משרד בדיקה'},court:{profile:profile(),data:{},annexes:Array.from({length:6},(_,i)=>({title:'מסמך '+i}))}}};
 global.Workspace={sync(){}};
 global.toast=(message)=>{if(message.startsWith('ייצוא לא הושלם'))throw Error(message);};
 P.groups=()=>[...profile().parts.map((p,i)=>({name:p.name,index:i,annex:false,nodes:[{nodeType:1,tagName:'P',textContent:'1. עובדה משפטית לדוגמה',children:[]}]})),...App.doc.court.annexes.map((a,i)=>({name:'נספח '+(i+1)+' — '+a.title,index:3+i,annex:true,nodes:[{nodeType:1,tagName:'P',textContent:'תוכן נספח',children:[]}]}))];

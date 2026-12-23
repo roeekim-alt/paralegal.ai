@@ -1,0 +1,94 @@
+/* Light office surfaces and independently scrolling navigation. */
+#s-app {
+  --bg:#f3f6fa; --surface:#fff; --text:#17283d; --text-2:#43566b;
+  --text-3:#596b7e; --line:#d4dce6; --accent:#946b28;
+  --ledger:#284d70; --ledger-lt:#e4edf6; --brass:#946b28;
+  color:var(--text); background:var(--bg); height:100dvh;
+}
+#s-app .canvas { background:#f3f6fa; min-height:0; min-width:0; }
+#s-app .rail { overflow-y:auto; overscroll-behavior:contain; min-height:0; background:#fff; border-color:#c7a76e; box-shadow:none; }
+#s-app .rail > * { flex-shrink:0; }
+#s-app .rail-seal { color:#284d70; border-color:#c7a76e; background:#f3f6fa; box-shadow:none; }
+#s-app .rail-btn { color:#43566b; }
+#s-app .rail-btn:hover,#s-app .rail-btn[data-on] { color:#17283d; background:#edf2f8; border-color:#c7a76e; }
+#s-app .rail-label { font-size:14px; }
+#s-app .topbar,#s-app .ws-meta,#s-app .ws-toolbar,#s-app .ws-aside { background:#fff; color:#17283d; border-color:#d4dce6; }
+#s-app .crumb b,#s-app .vhead h2,#s-app .legend,#s-app .field>label,
+#s-app .pick b,#s-app .ws-card strong,#s-app .premium-heading h2,
+#s-app .agent-panel h3,#s-app .agent-panel label { color:#17283d; }
+#s-app .vhead p,#s-app .field-hint,#s-app .ws-note,#s-app .ws-steps,#s-app .ws-empty,
+#s-app .pick span,#s-app .ws-card span,#s-app .premium-heading p,
+#s-app .agent-panel p,#s-app .premium-tile small,#s-app .premium-stat span,
+#s-app .agent-history small { color:#43566b; font-size:14px; }
+#s-app .inp,#s-app textarea,#s-app select:not(.ws-toolbar select):not(.ws-meta select) { background:#fff; color:#17283d; border-color:#b9c7d6; font-size:16px; }
+#s-app .inp::placeholder,#s-app textarea::placeholder { color:#657589; }
+#s-app .pick,#s-app .ws-card,#s-app .premium-tile,#s-app .premium-stat,
+#s-app .agent-panel,#s-app .agent-history button,#s-app .agent-output,
+#s-app .agent-steps li,#s-app .ws-selection,#s-app .ws-diff,
+#s-app .premium-note,#s-app .pl-ai-box { background:#fff; color:#17283d; border-color:#d4dce6; box-shadow:0 4px 18px #19344c08; }
+#s-app .pl-ai-box p,#s-app .agent-status { color:#43566b; }
+#s-app .agent-step-dot { background:#edf2f8; border-color:#c7a76e; color:#17283d; }
+#s-app .agent-steps li[data-status=done] { color:#206347; border-color:#7eaf99; }
+#s-app .agent-steps li[data-status=working] { color:#76551e; border-color:#b88e47; }
+#s-app .premium-stat strong,#s-app .premium-eyebrow { color:#8b6429; }
+#s-app .premium-hero { background:#eaf0f8; border-color:#c7a76e; box-shadow:none; min-height:230px; }
+#s-app .premium-hero h1 { color:#19354f; }
+#s-app .premium-hero h1 em { color:#946b28; }
+#s-app .premium-hero p { color:#43566b; font-size:16px; }
+#s-app .premium-tile { border-top:2px solid #c7a76e; min-height:160px; }
+#s-app .premium-grid { gap:24px; }
+#s-app .premium-container { max-width:1450px; width:100%; }
+#s-app .premium-tile .premium-symbol { color:#8b6429; background:#faf7f0; }
+#s-app .tool,#s-app .btn-outline,#s-app .kbtn,#s-app .premium-action,
+#s-app .premium-hero-actions button { color:#284d70; border-color:#bdcbd9; background:#fff; }
+#s-app .btn-green,#s-app .premium-action.primary,#s-app .premium-hero-actions .premium-primary { background:#284d70; border-color:#284d70; color:#fff; box-shadow:none; }
+#s-app .tool:hover,#s-app .btn-outline:hover { color:#17283d; background:#edf2f8; }
+#s-app .pick:hover,#s-app .premium-tile:hover { border-color:#b88e47; box-shadow:0 6px 20px #19344c12; }
+#s-app .drawer { background:#fff; color:#17283d; }
+#s-app #doc-scroll { background:#e8edf3; }
+#s-app .view[data-on] { min-height:0; grid-template-rows:minmax(0,1fr); }
+#s-app #v-doc[data-on] { grid-template-rows:auto auto minmax(0,1fr); }
+#s-app .view>.scroller { min-height:0; overflow-y:auto; padding-bottom:40px; }
+.office-panel { max-width:1050px; margin:0 auto; padding:32px 24px 90px; direction:rtl; }
+.office-panel fieldset { border:1px solid #c7a76e; border-radius:12px; padding:24px; margin:24px 0; background:white; }
+.office-panel label { display:block; margin:14px 0 6px; }
+.office-panel h2 { font-size:28px; }
+.office-panel p { line-height:1.8; }
+.office-panel .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+.office-logo { max-width:140px; max-height:65px; object-fit:contain; }
+.office-letterhead { display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid #b49152; padding-bottom:12px; margin-bottom:20px; color:#111; }
+.office-letterhead img { max-width:130px; max-height:55px; object-fit:contain; }
+.office-finance-table { overflow:auto; margin:20px 0; }
+.office-finance-table table { width:100%; min-width:620px; border-collapse:collapse; }
+.office-finance-table td,.office-finance-table th { padding:12px; border:1px solid #d4dce6; text-align:right; background:white; white-space:nowrap; }
+.office-finance-table th { background:#eaf0f8; }
+#office-brand-preview { margin-top:20px; }
+@media(max-width:860px) {
+  #s-app .rail-label { font-size:11px; }
+  #s-app .rail-btn { height:60px; }
+  #s-app .ws-body { min-height:0; overflow-y:auto; }
+  #s-app #doc-scroll { overflow:visible; }
+  .office-panel { padding:22px 16px 70px; }
+}
+@media print {
+  #s-app { height:auto; }
+  #s-app #v-doc[data-on] { display:block; }
+  #s-app .rail,.office-panel { display:none!important; }
+}
+#office-doc-brand { max-width:820px; margin:24px auto -28px; padding:24px 35px 0; background:white; }
+#office-doc-brand:empty { display:none; }
+#p-agent-builder { margin-bottom:24px; }
+#p-agent-library { display:grid; gap:16px; margin-top:20px; }
+#p-agent-library p { white-space:pre-wrap; overflow-wrap:anywhere; }
+#finance-panel { margin-top:32px; padding:24px; border:1px solid #c7a76e; border-radius:12px; }
+#finance-panel p { font-size:14px; line-height:1.8; }
+@media print { #office-doc-brand { max-width:none; margin:0; padding:0; } }
+#office-sign-dialog { max-width:580px; width:calc(100% - 32px); padding:24px; border:1px solid #c7a76e; border-radius:14px; background:white; color:#17283d; }
+#office-sign-dialog p { line-height:1.7; margin:14px 0; }
+#office-sign-dialog .actions { display:flex; flex-wrap:wrap; gap:12px; }
+#office-sign-canvas { display:block; width:100%; border:1px solid #b9c7d6; touch-action:none; background:#fafcfe; }
+#office-doc-signature { max-width:820px; margin:-70px auto 40px; padding:20px 35px; background:white; }
+#office-doc-signature:empty { display:none; }
+.office-signature img { width:220px; height:88px; object-fit:contain; }
+.office-signature { color:black; }
+@media print { #office-doc-signature { margin:0; padding:0; break-inside:avoid; } }

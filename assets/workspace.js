@@ -44,9 +44,9 @@ const Workspace = {
   save(force=false){
     if(!this.active)return true;
     clearTimeout(this.timer);this.sync();const docs=this.all(this.docKey),i=docs.findIndex(d=>d.id===App.doc.id),old=i<0?null:docs[i],now=Date.now();
-    const changed=!old||old.html!==App.doc.html||old.title!==App.doc.title||old.dir!==App.doc.dir||old.matterId!==App.doc.matterId||JSON.stringify(old.court)!==JSON.stringify(App.doc.court);
+    const changed=!old||old.html!==App.doc.html||old.title!==App.doc.title||old.dir!==App.doc.dir||old.matterId!==App.doc.matterId||JSON.stringify(old.court)!==JSON.stringify(App.doc.court)||JSON.stringify(old.branding)!==JSON.stringify(App.doc.branding)||JSON.stringify(old.signature)!==JSON.stringify(App.doc.signature);
     let history=old?.history||[];
-    if(old && changed && (force || !history.length || now-history[0].at>60000)) history=[{html:old.html,title:old.title,dir:old.dir,court:old.court,at:old.updated},...history].slice(0,20);
+    if(old && changed && (force || !history.length || now-history[0].at>60000)) history=[{html:old.html,title:old.title,dir:old.dir,court:old.court,branding:old.branding,signature:old.signature,at:old.updated},...history].slice(0,20);
     const record={...App.doc,history,updated:changed?now:old.updated};
     if(i<0)docs.unshift(record);else docs[i]=record;
     try{ localStorage.setItem(this.docKey,JSON.stringify(docs));this.dirty=false;$('#ws-save').textContent='נשמר בדפדפן · '+new Date(record.updated).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});this.history(history);return true; }
@@ -95,7 +95,7 @@ const Workspace = {
     if(!this.save(true))return;this.range=p.range;this.command('insertText',p.result);this.save(true);this.reject();$('#ws-ai-status').textContent='השינוי הוחל. אפשר לבטל או לשחזר גרסה קודמת.';
   },
   reject(){this.proposal=null;$('#ws-proposal').hidden=true;},
-  backup(){this.sync();Doc.download(new Blob(['<!doctype html><html><head><meta charset="utf-8"><title>'+esc(App.doc.title)+'</title></head><body dir="'+App.doc.dir+'">'+this.clean(App.doc.html)+'</body></html>'],{type:'text/html'}),Doc.filename('html'));},
+  backup(){this.sync();Doc.download(new Blob(['<!doctype html><html><head><meta charset="utf-8"><title>'+esc(App.doc.title)+'</title><style>body{font-family:Arial;max-width:800px;margin:40px auto;line-height:1.5}.office-letterhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #aaa}.office-letterhead img{max-width:130px;max-height:55px}.office-signature img{width:220px;height:88px}</style></head><body dir="'+App.doc.dir+'">'+Office.header(App.doc.branding||{})+this.clean(App.doc.html)+Office.signatureHTML()+'</body></html>'],{type:'text/html'}),Doc.filename('html'));},
   async word(){
     this.sync();if(!window.docx){toast('רכיב Word לא נטען. רעננו או הורידו גיבוי HTML.','bad');return;}
     const D=window.docx,rtl=App.doc.dir==='rtl';
@@ -113,7 +113,7 @@ const Workspace = {
       if(n.tagName==='DIV'&&n.querySelector('p,h1,h2,table,ul,ol'))return blocks(n);
       return [para(n)];
     });
-    try{const doc=new D.Document({numbering:{config:[{reference:'clauses',levels:[{level:0,format:D.LevelFormat.DECIMAL,text:'%1.',alignment:rtl?D.AlignmentType.RIGHT:D.AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]}]},styles:{default:{document:{run:{font:'Arial',size:24},paragraph:{bidirectional:rtl}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1134,right:1134}}},children:blocks($('#doc'))}]});Doc.download(await D.Packer.toBlob(doc),Doc.filename('docx'));toast('קובץ Word נשמר');}catch(e){toast('ייצוא Word נכשל: '+e.message,'bad');}
+    try{const doc=new D.Document({numbering:{config:[{reference:'clauses',levels:[{level:0,format:D.LevelFormat.DECIMAL,text:'%1.',alignment:rtl?D.AlignmentType.RIGHT:D.AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]}]},styles:{default:{document:{run:{font:'Arial',size:24},paragraph:{bidirectional:rtl}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1134,right:1134}}},...Office.wordHeader(D),children:[...blocks($('#doc')),...Office.wordSignature(D)]}]});Doc.download(await D.Packer.toBlob(doc),Doc.filename('docx'));toast('קובץ Word נשמר');}catch(e){toast('ייצוא Word נכשל: '+e.message,'bad');}
   },
   bind(){
     $('#doc').addEventListener('input',()=>this.changed());$('#ws-title').addEventListener('input',()=>this.changed());
@@ -129,7 +129,7 @@ const Workspace = {
     document.addEventListener('click',e=>{
       const cmd=e.target.closest('[data-cmd]');if(cmd){this.command(cmd.dataset.cmd);return;}
       const open=e.target.closest('[data-open]');if(open){const d=this.all().find(x=>x.id===open.dataset.open);if(d)this.show(d);return;}
-      const ver=e.target.closest('[data-version]');if(ver){const d=this.all().find(x=>x.id===App.doc.id),v=d?.history[Number(ver.dataset.version)];if(v&&confirm('לשחזר לגרסה זו? הגרסה הנוכחית תישמר בהיסטוריה.')){if(!this.save(true))return;App.doc.court=v.court;$('#doc').classList.toggle('pl-document',!!v.court);if($('#pl-tools'))$('#pl-tools').hidden=!v.court;$('#doc').innerHTML=this.clean(v.html);$('#doc').dir=v.dir;$('#ws-title').value=v.title;$('#ws-dir').value=v.dir;this.changed();this.save(true);}return;}
+      const ver=e.target.closest('[data-version]');if(ver){const d=this.all().find(x=>x.id===App.doc.id),v=d?.history[Number(ver.dataset.version)];if(v&&confirm('לשחזר לגרסה זו? הגרסה הנוכחית תישמר בהיסטוריה.')){if(!this.save(true))return;App.doc.court=v.court;App.doc.branding=v.branding||{};App.doc.signature=v.signature;Office.renderBrand();$('#doc').classList.toggle('pl-document',!!v.court);if($('#pl-tools'))$('#pl-tools').hidden=!v.court;$('#doc').innerHTML=this.clean(v.html);$('#doc').dir=v.dir;$('#ws-title').value=v.title;$('#ws-dir').value=v.dir;this.changed();this.save(true);}return;}
       const quick=e.target.closest('[data-prompt]');if(quick){$('#ws-prompt').value=quick.dataset.prompt;return;}
       const b=e.target.closest('[data-ws]');if(!b)return;
       const actions={new:()=>this.show({title:'מסמך חדש',html:'<p><br></p>',dir:'rtl',kind:'Document'}),templates:()=>this.templates(),library:()=>Router.to('documents'),import:()=>$('#ws-file').click(),save:()=>{if(this.save(true))toast('הגרסה נשמרה בדפדפן');},word:()=>this.word(),pdf:()=>{this.sync();Doc.pdf();},copy:()=>{this.sync();Doc.copy();},backup:()=>this.backup(),focus:()=>$('.ws-body').toggleAttribute('data-focus'),table:()=>this.command('insertHTML','<table><tbody><tr><td>כותרת</td><td>כותרת</td></tr><tr><td><br></td><td><br></td></tr></tbody></table><p><br></p>'),suggest:()=>this.suggest(),accept:()=>this.accept(),reject:()=>{this.reject();$('#ws-ai-status').textContent='ההצעה נדחתה. המסמך לא השתנה.';},review:()=>{this.sync();Doc.review();}};
@@ -151,6 +151,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const originalLeave=Account.leave.bind(Account);
 Account.leave=async function(){if(Workspace.active&&!Workspace.save(true))return;Workspace.active=false;Workspace.range=null;Workspace.reject();$('#doc').innerHTML='';App.doc={title:'',html:'',dir:'rtl'};return originalLeave();};
 
-Keys.wipe=function(){if(!confirm('למחוק את המפתחות, היומן, המסמכים והגרסאות של החשבון הנוכחי בדפדפן, התיקים, הלקוחות והשיחות המקומיות?'))return;localStorage.removeItem('pra.workflows.v1.'+(Account.session?.user?.id||'local'));Workspace.active=false;Workspace.dirty=false;clearTimeout(Workspace.timer);localStorage.removeItem(Workspace.key());if(typeof Diary!=='undefined')localStorage.removeItem(Diary.key());Object.values(KEYS).forEach(k=>Store.drop(k));App.matters=[];App.clients=[];App.thread=[];App.doc={html:'',title:'',dir:'rtl'};$('#doc').innerHTML='';Workspace.range=null;Workspace.reject();Counts.sync();Matters.paint();Clients.paint();Drawer.greet();this.sync();this.close();Router.to('documents');toast('הנתונים המקומיים נמחקו');};
-
-
+Keys.wipe=function(){if(!confirm('למחוק את המפתחות, היומן, המסמכים והגרסאות של החשבון הנוכחי בדפדפן, התיקים, הלקוחות והשיחות המקומיות?'))return;localStorage.removeItem('pra.workflows.v1.'+(Account.session?.user?.id||'local'));localStorage.removeItem('pra.workflows.v1.'+(Account.session?.user?.id||'local')+'.agents');localStorage.removeItem(Office.key('branding'));Workspace.active=false;Workspace.dirty=false;clearTimeout(Workspace.timer);localStorage.removeItem(Workspace.key());if(typeof Diary!=='undefined')localStorage.removeItem(Diary.key());Object.values(KEYS).forEach(k=>Store.drop(k));App.matters=[];App.clients=[];App.thread=[];App.doc={html:'',title:'',dir:'rtl'};$('#doc').innerHTML='';Workspace.range=null;Workspace.reject();Counts.sync();Matters.paint();Clients.paint();Drawer.greet();this.sync();this.close();Router.to('documents');toast('הנתונים המקומיים נמחקו');};
