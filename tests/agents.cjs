@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict');
+const S=require('../assets/agent-sheets.js');
+const A=require('../assets/agents-runtime.js');
+const Excel=require('../assets/vendor/exceljs.min.js');
+const {Finance}=require('../assets/office.js');
+(async()=>{
+ assert.equal(S.expression('ROUND((1000*1.17-200)/3,2)'),323.33);
+ assert.equal(S.expression('2^3^2'),64);
+ assert.equal(S.expression('-2^2'),4);
+ assert.equal(S.expression('SUM(10,20,30)*15%'),9);
+ assert.equal(S.expression('ROUND(-1.5,0)'),-2);assert.equal(S.expression('ROUND(1.005,2)'),1.01);
+ for(const v of ['1/0','WEBSERVICE("https://x")','process.exit()','1;alert(1)','1e999','SUM()'])assert.throws(()=>S.expression(v));
+ const result=S.build('תוצאות',[{cell:'A1',value:100},{cell:'A2',value:250},{cell:'A3',formula:'SUM(A1:A2)'},{cell:'B1',value:'מקור / source'}]);
+ assert.equal(S.value(result,'A3'),350);
+ assert.throws(()=>S.build('bad',[{cell:'A1',formula:'A2'},{cell:'A2',formula:'A1'}]),/Circular/);
+ assert.throws(()=>S.build('bad',[{cell:'A1',formula:'Other!A1'}]),/Unsupported/);
+ assert.throws(()=>S.range('A1:Z5000'),/large/);
+ const bytes=await S.write([result],'he',Excel);
+ const file={name:'בדיקה.xlsx',size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+ const imported=await S.read(file,Excel);assert.equal(imported.sheets[0].name,'תוצאות');assert.equal(S.value(imported.sheets[0],'A3'),350);assert.equal(imported.sheets[0].cells.A3.cached,350);
+ const roundtrip=new Excel.Workbook();await roundtrip.xlsx.load(bytes);assert.equal(roundtrip.worksheets[0].views[0].rightToLeft,true);
+ const wb=new Excel.Workbook(),ws=wb.addWorksheet('Audit');ws.getCell('A1').value=10;ws.getCell('A2').value={formula:'A1*2',result:999};ws.getCell('A3').value={formula:'VLOOKUP(A1,B1:C9,2,FALSE)',result:7};const b=await wb.xlsx.writeBuffer();const bad=await S.read({name:'audit.xlsx',size:b.length,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)},Excel);
+ const ctx={allowed:Object.keys(A.definitions),books:[bad],sources:[],read:new Set(),financeCalculate:d=>Finance.calculate(d),financeLabels:Finance.labels};
+ const audit=await A.execute('audit_sheet',{book:0,sheet:'Audit'},ctx);assert.equal(audit.items[0].cachedMismatch,true);assert.match(audit.items[1].calculationError,/Unsupported/);
+ await assert.rejects(()=>A.execute('read_finance',{},ctx),/not enabled/);
+ await assert.rejects(()=>A.execute('delete_file',{},ctx),/not permitted/);
+ assert.throws(()=>A.assumptions({tax:23}),/nine/);
+ const d={revenue:100000,growth:10,cost:40,operating:20000,depreciation:1000,interest:2000,tax:20,investment:50000,discount:5};
+ const forecast=await A.execute('forecast',{assumptions:d},ctx);assert.equal(forecast.years[0][11],29600);assert.equal(ctx.proposal.tax,20);assert.equal(S.value(ctx.artifact,'B26'),29600);assert.ok(Math.abs(S.value(ctx.artifact,'B30')-forecast.npv)<1e-7);
+ for(const language of ['he','en']){
+  const c={...ctx,language,instructions:'Test',allowed:['calculate'],numeric:true,calls:0,maxCalls:3,messages:[{role:'user',content:'Calculate'}],check(){}};
+  let n=0;const answer=await A.loop(c,async opts=>{assert.ok(opts.system.includes(language==='en'?'English':'Hebrew'));return JSON.stringify(++n===1?{type:'tool',name:'calculate',args:{expression:'20*3'}}:{type:'finish',text:language==='he'?'התוצאה 60':'The result is 60'});});assert.equal(answer.type,'finish');assert.equal(c.calls,2);assert.ok(c.messages[2].content.includes('60'));
+ }
+ const c={...ctx,language:'en',instructions:'x',allowed:['list_sources'],calls:0,maxCalls:2,messages:[],check(){}};
+ const q=await A.loop(c,async()=>JSON.stringify({type:'ask',text:'What currency?'}));assert.equal(q.type,'ask');c.messages.push({role:'user',content:'ILS'});const done=await A.loop(c,async()=>JSON.stringify({type:'finish',text:'ILS confirmed'}));assert.equal(done.text,'ILS confirmed');
+ const limited={...c,calls:0,maxCalls:2,messages:[]};await assert.rejects(()=>A.loop(limited,async()=>JSON.stringify({type:'tool',name:'list_sources',args:{}})),/limit reached/);assert.equal(limited.calls,2);
+ let checks=0;await assert.rejects(()=>A.loop({...c,calls:0,messages:[],check(){if(++checks>1)throw Error('cancelled');}},async()=>JSON.stringify({type:'finish',text:'No'})),/cancelled/);
+ assert.throws(()=>A.protocol('{"type":"execute_code"}'),/Invalid action/);
+ console.log('PASS: numeric engine, workbook roundtrip/RTL, formula audit, tool permissions, forecast, bilingual loop, clarification, cancellation and action budget');
+})().catch(e=>{console.error(e);process.exit(1)});
