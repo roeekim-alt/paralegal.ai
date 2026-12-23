@@ -113,7 +113,7 @@
           </div>
           <div class="premium-section"><div class="premium-heading"><h2>מרחב העבודה שלך</h2><p>כל פעולה במרחק לחיצה</p></div>
             <div class="premium-grid">
-              <button class="premium-tile" data-go="workflows"><span class="premium-symbol">✦</span><strong>AI Workflows</strong><small>מטלה אחת, ארבעה שלבים, טיוטה ובקרת איכות לפני אישור אנושי.</small></button>
+              <button class="premium-tile" data-go="workflows"><span class="premium-symbol">✦</span><strong>AI Workflows</strong><small>אייגנטים משפטיים ואייגנטים לאקסל, בעברית ובאנגלית, עם כלים ותוצרים לבדיקה.</small></button>
               <button class="premium-tile" data-go="pleadings"><span class="premium-symbol">⚖</span><strong>כתבי בי־דין</strong><small>טיוטות ויצוא Word עם כללי עימוד ובדיקות צורניות.</small></button>
               <button class="premium-tile" data-go="documents"><span class="premium-symbol">▤</span><strong>המסמכים שלי</strong><small>עריכת מסמכים, גרסאות, שינויים מבוקרים וייצוא.</small></button>
               <button class="premium-tile" data-go="sources"><span class="premium-symbol">⌁</span><strong>איתור מסמכים ממקורות מידע</strong><small>חיפוש במחשב, בחשבון Gmail מורשה או דרך בורר הקבצים בטלפון.</small></button>
