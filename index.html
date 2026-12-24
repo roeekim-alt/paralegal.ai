@@ -948,7 +948,7 @@ select.inp{
 <div class="screen" id="s-land" data-on>
 
   <header class="masthead" id="masthead">
-    <div class="wordmark"><b>PRA Legal</b><i>Tel Aviv</i></div>
+    <div class="wordmark"><img class="pra-brand-icon" src="./assets/split-brain-justice.png" alt="" width="42" height="42"><b>PRA Legal</b><i>Tel Aviv</i></div>
     <a class="mast-link" data-desk href="#what">What it does</a>
     <a class="mast-link" data-desk href="#cost">Cost</a>
     <button class="mast-link" data-act="enter">Open workspace</button>
@@ -1074,7 +1074,7 @@ select.inp{
 <div class="screen" id="s-auth">
   <div class="auth">
     <aside class="auth-side">
-      <div class="wordmark"><b>PRA Legal</b><i>Tel Aviv</i></div>
+      <div class="wordmark"><img class="pra-brand-icon" src="./assets/split-brain-justice.png" alt="" width="42" height="42"><b>PRA Legal</b><i>Tel Aviv</i></div>
       <p class="auth-quote">Your matters stay on your machine. Only the drafting goes out.</p>
       <p class="auth-fine">Client files, matters and conversations are kept in this browser. Our server holds your account, your plan and a count of what you used — nothing about your clients.</p>
     </aside>
@@ -1129,7 +1129,7 @@ select.inp{
 <div class="screen" id="s-app">
 
   <nav class="rail">
-    <div class="rail-seal">§</div>
+    <div class="rail-seal"><img class="pra-brand-icon" src="./assets/split-brain-justice.png" alt="" width="42" height="42"></div>
     <button class="rail-btn" data-view="draft" data-tip="Draft — ⌘1" data-on>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
     </button>
@@ -3715,6 +3715,27 @@ else boot();
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{const rail=document.querySelector('#s-app .rail');if(!rail)return;const label=btn=>{if(!btn.querySelector('.rail-label')){const s=document.createElement('span');s.className='rail-label';s.textContent=(btn.dataset.tip||btn.getAttribute('aria-label')||btn.dataset.view||btn.dataset.act||'').split(' — ')[0];btn.append(s)}};rail.querySelectorAll('.rail-btn').forEach(label);new MutationObserver(()=>rail.querySelectorAll('.rail-btn').forEach(label)).observe(rail,{childList:true,subtree:true});const seal=rail.querySelector('.rail-seal');if(seal){seal.setAttribute('role','button');seal.tabIndex=0;seal.setAttribute('aria-label','Toggle navigation');seal.setAttribute('aria-expanded','false');const toggle=()=>{seal.setAttribute('aria-expanded',String(rail.classList.toggle('rail-open')))};seal.addEventListener('click',toggle);seal.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})}rail.addEventListener('click',e=>{if(e.target.closest('.rail-btn')){rail.classList.remove('rail-open');seal?.setAttribute('aria-expanded','false');if(matchMedia('(hover: none)').matches)document.activeElement?.blur()}});document.addEventListener('pointerdown',e=>{if(!rail.contains(e.target)){rail.classList.remove('rail-open');seal?.setAttribute('aria-expanded','false')}});});
+</script>
+<style>
+.pra-brand-icon{width:42px;height:42px;object-fit:cover;object-position:center 46%;border-radius:50%;border:1px solid #b49a67;background:#070c10;flex:none}
+.wordmark{align-items:center}
+.rail-seal .pra-brand-icon{width:34px;height:34px}
+.pra-agent-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin:10px 0 18px}
+.pra-agent-choice{display:flex;align-items:center;gap:10px;text-align:start;padding:10px;border:1px solid #b9b1a2;border-radius:10px;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.pra-agent-choice[aria-pressed="true"]{border-color:#a58443;box-shadow:inset 0 0 0 1px #a58443;background:#b49a6714}
+.pra-agent-choice .pra-brand-icon{width:36px;height:36px}
+#p-agent-library h3{display:flex;align-items:center;gap:10px}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const select=document.getElementById('p-agent-type');if(!select)return;
+ const icon=()=>{const img=document.createElement('img');img.className='pra-brand-icon';img.src='./assets/split-brain-justice.png';img.alt='';return img};
+ const cards=document.createElement('div');cards.className='pra-agent-cards';cards.setAttribute('aria-label','בחירת אייגנט / Select agent');select.after(cards);
+ const sync=()=>{for(const b of cards.children)b.setAttribute('aria-pressed',String(b.dataset.agent===select.value))};
+ const render=()=>{cards.replaceChildren();for(const opt of select.options){const b=document.createElement('button');b.type='button';b.className='pra-agent-choice';b.dataset.agent=opt.value;const label=document.createElement('span');label.textContent=opt.textContent;b.append(icon(),label);b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));sync()};cards.append(b)}sync()};
+ new MutationObserver(render).observe(select,{childList:true,subtree:true,characterData:true});select.addEventListener('change',sync);render();
+ const library=document.getElementById('p-agent-library');if(library){const decorate=()=>{for(const h of library.querySelectorAll('h3'))if(!h.querySelector('img'))h.prepend(icon());sync()};new MutationObserver(decorate).observe(library,{childList:true,subtree:true});decorate();library.addEventListener('click',()=>queueMicrotask(sync))}
+});
 </script>
 </body>
 </html>
