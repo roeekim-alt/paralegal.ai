@@ -3729,13 +3729,23 @@ document.addEventListener('DOMContentLoaded',()=>{const rail=document.querySelec
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const select=document.getElementById('p-agent-type');if(!select)return;
- const icon=()=>{const img=document.createElement('img');img.className='pra-brand-icon';img.src='./assets/split-brain-justice.png';img.alt='';return img};
+ const icon=(id='',name='')=>{const roles=[[/risk|סיכונ/,'#d7a45c','M12 3 21 7v6c0 5-9 9-9 9S3 18 3 13V7z M12 8v5m0 3v1'],[/language|לשוני|לשונית/,'#b5a0ed','M4 19 17 6l3 3L7 22H4z M14 9l3 3'],[/evidence|ראיות/,'#78c9ef','M3 5h7l2 3h9v13H3z M7 13h10m-10 4h7'],[/research|מחקר/,'#79d6c2','M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14m5 12 6 6'],[/drafter|מנסח|defence/,'#e5c18b','M5 3h10l4 4v14H5z M14 3v5h5M8 12h8m-8 4h8'],[/forecast|תחזי/,'#83d8a0','M3 20h18M5 17l5-6 4 3 7-10m-5 0h5v5'],[/auditor|גיליונ/,'#8bb8ff','M3 3h18v18H3z M3 9h18M9 3v18M14 14l2 2 4-5'],[/analyst|נתונים/,'#ed9dba','M4 20v-6h4v6m2 0V9h4v11m2 0V4h4v16'],[/contract|חוז/,'#e8d19c','M3 8l5-4 4 3 4-3 5 4-3 9-6 4-6-4z M8 10l4 3 4-3']];let role=roles.find(x=>x[0].test(id+' '+name));if(!role){let hash=0;for(const ch of id+name)hash=(hash*31+ch.charCodeAt(0))>>>0;role=[null,'hsl('+hash%360+' 65% 72%)','M12 3 21 12 12 21 3 12z M8 12h8m-4-4v8']};const el=document.createElement('span');el.className='pra-agent-emblem';el.style.setProperty('--agent-accent',role[1]);el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+role[2]+'"/></svg>';return el};
  const cards=document.createElement('div');cards.className='pra-agent-cards';cards.setAttribute('aria-label','בחירת אייגנט / Select agent');select.after(cards);
  const sync=()=>{for(const b of cards.children)b.setAttribute('aria-pressed',String(b.dataset.agent===select.value))};
- const render=()=>{cards.replaceChildren();for(const opt of select.options){const b=document.createElement('button');b.type='button';b.className='pra-agent-choice';b.dataset.agent=opt.value;const label=document.createElement('span');label.textContent=opt.textContent;b.append(icon(),label);b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));sync()};cards.append(b)}sync()};
+ const render=()=>{cards.replaceChildren();for(const opt of select.options){const b=document.createElement('button');b.type='button';b.className='pra-agent-choice';b.dataset.agent=opt.value;const label=document.createElement('span');label.textContent=opt.textContent;b.setAttribute('aria-label',opt.textContent);b.append(icon(opt.value,opt.textContent),label);b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));sync()};cards.append(b)}sync()};
  new MutationObserver(render).observe(select,{childList:true,subtree:true,characterData:true});select.addEventListener('change',sync);render();
- const library=document.getElementById('p-agent-library');if(library){const decorate=()=>{for(const h of library.querySelectorAll('h3'))if(!h.querySelector('img'))h.prepend(icon());sync()};new MutationObserver(decorate).observe(library,{childList:true,subtree:true});decorate();library.addEventListener('click',()=>queueMicrotask(sync))}
+ const library=document.getElementById('p-agent-library');if(library){const decorate=()=>{for(const h of library.querySelectorAll('h3'))if(!h.querySelector('.pra-agent-emblem'))h.prepend(icon('',h.textContent));sync()};new MutationObserver(decorate).observe(library,{childList:true,subtree:true});decorate();library.addEventListener('click',()=>queueMicrotask(sync))}
 });
 </script>
-</body>
+<style>
+.pra-agent-cards{display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:76px}
+.pra-agent-choice{position:relative;width:68px;height:68px;padding:6px;justify-content:center;border-radius:18px;overflow:visible;transition:transform .18s,background .18s}
+.pra-agent-emblem{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none;border-radius:50%;color:var(--agent-accent);border:1px solid var(--agent-accent);background:radial-gradient(circle at 25% 25%,#263e50,#101b29 65%);box-shadow:inset 0 0 12px #ffffff14}
+.pra-agent-emblem svg{width:28px;height:28px}
+.pra-agent-choice>span:not(.pra-agent-emblem){position:absolute;top:calc(100% + 7px);left:50%;transform:translate(-50%,-5px);opacity:0;visibility:hidden;pointer-events:none;white-space:nowrap;background:#14212e;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;z-index:10;transition:opacity .18s,transform .18s}
+.pra-agent-choice:hover,.pra-agent-choice:focus-visible{transform:scale(1.13);z-index:12}
+.pra-agent-choice:hover>span:not(.pra-agent-emblem),.pra-agent-choice:focus-visible>span:not(.pra-agent-emblem){opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(hover:none){.pra-agent-choice[aria-pressed="true"]>span:not(.pra-agent-emblem){opacity:1;visibility:visible;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.pra-agent-choice,.pra-agent-choice>span{transition:none}}
+</style></body>
 </html>
