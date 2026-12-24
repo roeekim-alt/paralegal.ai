@@ -2637,8 +2637,7 @@ const Doc = {
       'p{margin:0 0 .7em}li{margin-bottom:.35em}' +
       'table{border-collapse:collapse;width:100%;margin:1em 0;font-size:10pt}' +
       'th,td{border:1px solid #999;padding:5pt 7pt;text-align:' + (rtl ? 'right' : 'left') + '}' +
-      '</style></head><body>' + $('#doc').innerHTML + '
-</body></html>';
+      '</style></head><body>' + $('#doc').innerHTML + '</body></html>';
 
     const blob = new Blob(['\ufeff', html], { type:'application/msword' });
     this.download(blob, this.filename('doc'));
